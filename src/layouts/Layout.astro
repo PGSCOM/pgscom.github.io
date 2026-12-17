@@ -1,5 +1,5 @@
 ---
-import ogDefault from '../assets/proyectos/portfolio.png';
+import ogDefault from '../assets/og-pgscom.png';
 
 const {
 	title = 'PGSCOM — Pablo García Santamaría',
@@ -19,6 +19,8 @@ const ogImage = new URL(image, Astro.site ?? Astro.url.origin).href;
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta name="theme-color" content="#2563eb" />
 		<meta name="generator" content={Astro.generator} />
 
 		<!-- SEO -->
@@ -94,14 +96,6 @@ const ogImage = new URL(image, Astro.site ?? Astro.url.origin).href;
 </html>
 
 <style>
-	@font-face {
-		font-family: 'PGSText';
-		src: url('/PGSTextWebTitle.woff2') format('woff2');
-		font-weight: 400;
-		font-style: normal;
-		font-display: swap;
-	}
-
 	html,
 	body {
 		margin: 0;

@@ -11,10 +11,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 function initHero() {
   const cards     = gsap.utils.toArray('.hero-card');
-  const pEl       = document.getElementById('letter-p');
-  const gscomWrap = document.getElementById('letters-gscom-wrap');
-  const gscomText = document.getElementById('letters-gscom');
-  if (!pEl || !gscomWrap) return;
+  const logo      = document.getElementById('hero-wordmark');
+  if (!logo) return;
 
   const fadeEls = ['.hero-kicker', '.hero-sub', '.hero-actions', '.hero-scroll-hint']
     .map(s => document.querySelector(s))
@@ -26,8 +24,8 @@ function initHero() {
     const tilt = card.querySelector('.hero-card-tilt');
     gsap.set(tilt, { rotation: parseFloat(card.dataset.rot) || 0 });
   });
-  gsap.set(gscomWrap, { width: 0, opacity: 0 });
-  gsap.set(pEl, { scale: 0.4, autoAlpha: 0 });
+  // El render se descubre de izquierda a derecha: primero la P, luego GSCOM
+  gsap.set(logo, { clipPath: 'inset(-10% 100% -10% 0%)' });
   gsap.set(fadeEls, { autoAlpha: 0, y: 26 });
 
   let entered = false;
@@ -55,22 +53,27 @@ function initHero() {
     if (entered) return;
     entered = true;
 
-    // Medir GSCOM con la fuente ya cargada (el preloader espera fonts.ready)
-    gsap.set(gscomWrap, { width: 'auto' });
-    const gscomWidth = gscomWrap.offsetWidth + 2;
-    gsap.set(gscomWrap, { width: 0 });
+    // Si hay preloader, su P vuela hasta la P del wordmark (preloader.js): al
+    // aterrizar se muestra la P de debajo y GSCOM se despliega a su derecha.
+    // Sin preloader (?sincarga, volver atrás) el barrido empieza desde cero.
+    const desplegar = (desdeP) => {
+      if (desdeP) gsap.set(logo, { clipPath: 'inset(-10% 87.25% -10% 0%)' });
+      gsap.to(logo, {
+        clipPath: 'inset(-10% 0% -10% 0%)', duration: desdeP ? 0.9 : 1.3, ease: 'power3.inOut',
+        onComplete() { gsap.set(logo, { clearProps: 'clipPath' }); },
+      });
+    };
+    if (document.getElementById('preloader')) {
+      let hecho = false;
+      const una = (desdeP) => { if (!hecho) { hecho = true; desplegar(desdeP); } };
+      window.addEventListener('pl-aterriza', () => una(true), { once: true });
+      setTimeout(() => una(false), 3000); // red de seguridad: el logo nunca se queda oculto
+    } else {
+      desplegar(false);
+    }
 
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.to(pEl, { scale: 1, autoAlpha: 1, duration: 0.7, ease: 'back.out(1.8)' })
-      .to(gscomWrap, {
-        width: gscomWidth, opacity: 1, duration: 0.9, ease: 'power3.inOut',
-        onComplete() {
-          gsap.set(gscomWrap, { width: 'auto', overflow: 'visible' });
-          const grad = 'pgscom-intro-scroll 2s linear forwards, pgscom-loop-scroll 4s linear 2s infinite';
-          pEl.style.animation = grad;
-          if (gscomText) gscomText.style.animation = grad;
-        },
-      }, '-=0.35')
+    tl
       .to(cards, {
         autoAlpha: 1, scale: 1, duration: 1,
         ease: 'back.out(1.4)',
@@ -91,8 +94,6 @@ function initHero() {
     onToggle: self => {
       heroVisible = self.isActive;
       idleTweens.forEach(t => (heroVisible ? t.play() : t.pause()));
-      // Pausa también el degradado del título (ver .hero-oculto en _styles.css)
-      self.trigger.classList.toggle('hero-oculto', !heroVisible);
     },
   });
 
