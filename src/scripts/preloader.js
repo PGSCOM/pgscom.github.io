@@ -12,25 +12,110 @@ function dispatchDone() {
   window.dispatchEvent(new CustomEvent('loading-done'));
 }
 
+// Caja de la letra P dentro del render PGSCOM (pgscom-fija-424.png, medida
+// sobre el alfa): fracciones del ancho y del alto del vídeo.
+const P_WORDMARK = { x0: 0.002, x1: 0.1281, y0: 0.0118, y1: 0.9882 };
+// La misma letra dentro del recorte del preloader (318×422, 4 px de margen)
+const P_RECORTE = { x0: 4 / 318, x1: 316 / 318, y0: 4 / 422, y1: 418 / 422 };
+
+// Salida: la P de carga (recortada del mismo render que el wordmark) encoge y
+// vuela hasta encajar sobre la P del hero, que aparece debajo al aterrizar.
+// El destino se mide en el momento: vale para cualquier tamaño de pantalla.
+function salida(pre, caja, fill) {
+  const tl = gsap.timeline();
+  const media = document.querySelector('#hero-wordmark :is(img, video)');
+  if (!media || !fill) {
+    // Sin vuelo: el hero debe desplegar su logo igualmente, sin esperar a su red de seguridad
+    return tl.call(() => window.dispatchEvent(new CustomEvent('pl-aterriza')))
+      .to(pre, { autoAlpha: 0, duration: 0.5 }).call(() => pre.remove());
+  }
+
+  let f = null;
+  const medir = () => {
+    const r0 = caja.getBoundingClientRect();
+    const fr = fill.getBoundingClientRect();
+    const g = {
+      left: fr.left + fr.width * P_RECORTE.x0, width: fr.width * (P_RECORTE.x1 - P_RECORTE.x0),
+      top: fr.top + fr.height * P_RECORTE.y0, height: fr.height * (P_RECORTE.y1 - P_RECORTE.y0),
+    };
+    const m = media.getBoundingClientRect();
+    const t = {
+      cx: m.left + m.width * (P_WORDMARK.x0 + P_WORDMARK.x1) / 2,
+      cy: m.top + m.height * (P_WORDMARK.y0 + P_WORDMARK.y1) / 2,
+      h: m.height * (P_WORDMARK.y1 - P_WORDMARK.y0),
+    };
+    const s = t.h / g.height;
+    // Con origen en la esquina del SVG: centro del glifo → centro de la P destino
+    f = {
+      scale: s,
+      x: t.cx - r0.left - (g.left + g.width / 2 - r0.left) * s,
+      y: t.cy - r0.top - (g.top + g.height / 2 - r0.top) * s,
+    };
+  };
+
+  // Mismo bucle (187 frames a 30 fps) en los dos vídeos: se sincronizan al
+  // despegar para que al aterrizar coincidan también los reflejos del cristal.
+  const sincronizar = () => {
+    if (media.tagName === 'VIDEO' && fill.tagName === 'VIDEO' && fill.duration) {
+      media.currentTime = fill.currentTime;
+    }
+  };
+
+  return tl
+    .call(medir)
+    .call(sincronizar)
+    .to(caja, {
+      x: () => f.x, y: () => f.y, scale: () => f.scale,
+      transformOrigin: '0 0', duration: 1.15, ease: 'power3.inOut',
+    })
+    .to(pre, { backgroundColor: 'rgba(245, 245, 247, 0)', duration: 0.8, ease: 'power1.inOut' }, '<0.1')
+    .call(() => window.dispatchEvent(new CustomEvent('pl-aterriza')))
+    .to(caja, { opacity: 0, duration: 0.3, ease: 'power1.out' })
+    .call(() => pre.remove());
+}
+
 function initPreloader() {
   const pre = document.getElementById('preloader');
   if (!pre) { dispatchDone(); return; }
 
-  const svg     = pre.querySelector('.pl-svg');
-  const draw    = pre.querySelector('.pl-draw');
-  const fill    = pre.querySelector('.pl-fill');
-  const outline = pre.querySelector('.pl-outline');
+  const caja    = pre.querySelector('.pl-caja');
+  const draws   = [...pre.querySelectorAll('.pl-draw')];
+  let fill      = pre.querySelector('.pl-fill');
+  // Safari no pinta el alfa de VP9: ahí se queda la imagen fija
+  if (fill && !/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)) {
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute('muted', '');
+    v.poster = fill.src; v.src = fill.dataset.plVideo; v.className = fill.className;
+    fill.replaceWith(v);
+    fill = v;
+  }
+  const outline = pre.querySelectorAll('.pl-outline');
 
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
   document.documentElement.style.overflow = 'hidden';
 
-  gsap.set(draw, { drawSVG: '0%', visibility: 'visible' });
+  gsap.set(draws, { drawSVG: '0%', visibility: 'visible' });
   gsap.set(fill, { opacity: 0 });
 
   const state = { p: 0 };
+  // Fases en orden (data-fase); dentro de una fase los trazados avanzan a la
+  // vez y acaban juntos. Cada fase dura en proporción a su trazado más largo.
+  const fases = [];
+  draws.forEach((d) => {
+    const n = +d.dataset.fase || 0;
+    (fases[n] ??= { trazos: [], largo: 0 }).trazos.push(d);
+    fases[n].largo = Math.max(fases[n].largo, d.getTotalLength());
+  });
+  const total = fases.reduce((a, f) => a + f.largo, 0);
   const render = () => {
-    gsap.set(draw, { drawSVG: `0% ${state.p}%` });
+    let resto = (state.p / 100) * total;
+    for (const f of fases) {
+      const k = Math.max(0, Math.min(1, resto / f.largo));
+      resto -= f.largo;
+      gsap.set(f.trazos, { drawSVG: `0% ${k * 100}%` });
+    }
   };
 
   // El trazo avanza hasta 90 mientras carga de verdad; el 100 llega con el load real
@@ -66,12 +151,10 @@ function initPreloader() {
     gsap.timeline()
       .to(state, { p: 100, duration: 0.5, ease: 'power2.out', onUpdate: render })
       .to(fill, { opacity: 1, duration: 0.45, ease: 'power2.inOut' }, '-=0.1')
-      .to([draw, outline], { opacity: 0, duration: 0.35, ease: 'power1.out' }, '<0.15')
-      // El hero arranca su entrada debajo mientras la P hace zoom
+      .to([...draws, ...outline], { opacity: 0, duration: 0.35, ease: 'power1.out' }, '<0.15')
+      // El hero arranca su entrada debajo mientras la P vuela a su sitio
       .add(dispatchDone, '+=0.1')
-      .to(svg, { scale: 30, duration: 1.1, ease: 'power3.in' })
-      .to(pre, { autoAlpha: 0, duration: 0.4, ease: 'power1.out' }, '-=0.4')
-      .call(() => pre.remove());
+      .add(salida(pre, caja, fill));
   });
 }
 

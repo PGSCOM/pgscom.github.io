@@ -7,18 +7,27 @@ import '../styles/habilidades.css';
 import '../styles/contacto.css';
 import { Image, getImage } from 'astro:assets';
 import Imagen from '../components/Imagen.astro';
-import logo from '../assets/logo.png';
 import ProyectoCard from '../components/ProyectoCard.astro';
 import IaTrazo from '../components/IaTrazo.astro';
 import ExperimentoFila from '../components/ExperimentoFila.astro';
+import Wordmark from '../components/Wordmark.astro';
 
 import { getCollection, render } from 'astro:content';
 import categoriasData from '../data/categorias.json';
 import contactoData from '../data/contacto.json';
 import { formatFecha, formatRangoFecha, esEnCurso } from '../utils/fechas.js';
 
-// Forma de la P extraída de public/assets/animlogo/carga.svg (viewBox 600x600)
-const pPath = 'M 185.06066,92.957646 V 214.07196 456.30058 H 306.17677 V 335.19165 c 66.88974,0 121.11609,-54.22597 121.11609,-121.11609 0,-66.88986 -54.22635,-121.114324 -121.11609,-121.114324 v -0.004 z';
+// Aristas 3D de la P del wordmark (Line Art de Blender desde la cámara del
+// render PGSCOM, scripts/p_lineart_prueba.py), proyectadas al recorte 318×422 y
+// escaladas al viewBox 600 (ver comentario del preloader). Fase 0: una pluma
+// desde la unión superior de las curvas, por arriba, la izquierda y la base hasta
+// la esquina del palo. Fase 1: de ahí salen dos plumas a la vez (frontal y
+// volumen) que suben y llegan juntas al punto de partida.
+const pTrazos = [
+	{ fase: 0, d: 'M 314.08,96.16 L 302.27,94.51 L 291.55,93.97 L 169.64,93.97 L 169.64,455.03 L 289.99,455.03' },
+	{ fase: 1, d: 'M 289.99,455.03 L 289.99,334.67 L 302.27,334.12 L 312.63,332.74 L 322.63,330.52 L 333.63,326.95 L 344.16,322.28 L 354.23,316.51 L 363.84,309.64 L 371.86,302.73 L 380.47,293.93 L 388.02,284.62 L 394.48,274.84 L 399.22,265.90 L 403.13,256.61 L 406.56,245.55 L 408.90,234.03 L 410.04,223.57 L 410.31,211.21 L 409.65,200.54 L 408.15,190.23 L 405.81,180.28 L 402.10,169.34 L 397.95,160.15 L 392.96,151.31 L 387.14,142.83 L 380.47,134.71 L 371.86,125.91 L 363.84,119.00 L 354.23,112.13 L 344.16,106.36 L 334.97,102.21 L 325.43,98.91 L 314.08,96.16' },
+	{ fase: 1, d: 'M 289.99,455.03 L 326.63,448.13 L 326.63,332.64 L 289.99,334.67 L 297.72,334.46 L 336.99,331.97 L 345.59,330.98 L 353.94,329.40 L 363.37,326.79 L 373.73,322.83 L 383.63,317.81 L 393.09,311.74 L 403.20,303.64 L 412.67,294.28 L 420.92,284.23 L 424.15,279.58 L 427.83,273.62 L 431.09,267.48 L 433.40,262.44 L 435.45,257.29 L 437.63,250.70 L 439.09,245.30 L 440.53,238.39 L 442.09,225.52 L 442.32,212.14 L 441.20,199.07 L 440.28,193.45 L 438.75,186.58 L 435.45,175.94 L 433.40,170.79 L 430.47,164.51 L 427.83,159.62 L 424.15,153.65 L 416.50,143.35 L 408.57,134.68 L 399.89,126.75 L 390.77,119.88 L 381.20,114.07 L 371.18,109.31 L 363.37,106.44 L 353.94,103.84 L 314.08,96.16' },
+];
 
 const categorias = categoriasData.categorias;
 // Cada proyecto vive en src/content/proyectos/<id>.md; aquí solo se usan
@@ -170,12 +179,10 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 ---
 
 <Layout>
-	<!-- Familias de display solo para la rotación tipográfica del logo (más
-	     abajo): Montserrat y Chakra Petch ya las carga Layout.astro en toda la web.
-	     Open+Sans:wght@800 es el tratamiento de título con degradado
+	<!-- Open+Sans:wght@800 es el tratamiento de título con degradado
 	     (.titulo-degradado, ver titulo-proyecto.css), nacido en la ficha de
 	     multiguerras y reutilizable en cualquier tarjeta. -->
-	<link slot="head" rel="preload" href="https://fonts.googleapis.com/css2?family=Allerta+Stencil&family=Bungee+Inline&family=Kranky&family=Limelight&family=Meow+Script&family=Modak&family=Monoton&family=Offside&family=Open+Sans:wght@800&family=Pacifico&family=Permanent+Marker&family=Rampart+One&family=Solway:wght@500&family=Tapestry&family=Tiny5&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+	<link slot="head" rel="preload" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
 	<!-- El vídeo de scrub se carga como blob (ver galaxia-scroll.js): así su
 	     descarga sigue empezando en el parseo, como cuando era `src` del <video>. -->
 	<link slot="head" rel="preload" href="/vid/empezar_scroll.mp4" as="fetch" crossorigin>
@@ -186,20 +193,30 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 		setTimeout(() => { document.documentElement.style.overflow = ''; }, 9000);
 	</script>
 
-	<!-- Preloader: la P se construye trazándose (DrawSVG) y se rellena -->
+	<!-- Preloader: la P se construye trazándose (DrawSVG) y se rellena con la
+	     P del wordmark PGSCOM (mismo render de Blender que el hero): al salir
+	     vuela hasta la P del hero y es el mismo objeto, mismo color. El recorte
+	     (318×422 px, letra de 312×414 con 4 px de margen) se escala a 0,8768
+	     u/px en el viewBox 600 → left 165,7 top 89,5 ancho 278,8 alto 370,0;
+	     pTrazos son sus aristas 3D, así el dibujo cae justo sobre el cristal. -->
 	<div id="preloader" aria-hidden="true">
+		<div class="pl-caja">
 		<svg class="pl-svg" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
 			<defs>
-				<linearGradient id="pl-grad" x1="0" y1="0" x2="1" y2="1">
+				<linearGradient id="pl-grad" gradientUnits="userSpaceOnUse" x1="165" y1="90" x2="445" y2="460">
 					<stop offset="0" stop-color="#2563eb" />
-					<stop offset="0.6" stop-color="#367e78" />
-					<stop offset="1" stop-color="#ff5acd" />
+					<stop offset="0.7" stop-color="#367e78" />
+					<stop offset="0.93" stop-color="#0ea5c6" />
+					<stop offset="1" stop-color="#22d3ee" />
 				</linearGradient>
 			</defs>
-			<path class="pl-fill" d={pPath} fill="url(#pl-grad)" />
-			<path class="pl-outline" d={pPath} />
-			<path class="pl-draw" d={pPath} stroke="url(#pl-grad)" />
+			{pTrazos.map((t) => <path class="pl-outline" d={t.d} />)}
+			{pTrazos.map((t) => <path class="pl-draw" d={t.d} data-fase={t.fase} stroke="url(#pl-grad)" />)}
 		</svg>
+		<img class="pl-fill" src="/assets/animlogo/p-wordmark.webp" data-pl-video="/assets/animlogo/p-wordmark.webm" alt="" width="318" height="422" />
+		</div>
+	<!-- Sin JavaScript nadie quitaría el overlay: el contenido se ve igual -->
+	<noscript><style>#preloader { display: none; }</style></noscript>
 
 	</div>
 
@@ -262,9 +279,7 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 		<div class="content" id="content-container">
 			<p class="hero-kicker">Desarrollo web · Audiovisual · Animación 3D</p>
 			<div id="logo-wrapper">
-				<h1 id="animated-text" class="logo-text">
-					<span id="letter-p">P</span><span id="letters-gscom-wrap"><span id="letters-gscom">GSCOM</span></span>
-				</h1>
+				<Wordmark as="h1" id="hero-wordmark" nombre="pgscom" texto="PGSCOM" alto={320} ancho={1867} altoMovil={200} inmediato />
 			</div>
 			<p class="hero-sub">Portfolio de Pablo García Santamaría — proyectos de código, cine y diseño.</p>
 			<div class="hero-actions">
@@ -296,14 +311,8 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 
 				<!-- Núcleo del cielo (JS lo centra); en la rejilla de móvil, cabecera -->
 				<div class="hab-centro">
-					<Image
-						src={logo}
-						alt="PGSCOM Logo"
-						width={720}
-						height={720}
-						widths={[200, 400, 720]}
-						sizes="(max-width: 768px) 110px, 150px"
-					/>
+					<!-- La P de cristal animada (render de Blender); 218×320, 2x del tamaño en pantalla -->
+					<img src="/assets/animlogo/p-animada-320.webp" alt="PGSCOM" width="80" height="118" loading="lazy" decoding="async" />
 				</div>
 
 				{gruposHab.map((g) => (
@@ -348,7 +357,7 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 		</div>
 
 		<div class="proyectos-header">
-			<h2 class="proyectos-titulo-seccion">PROYECTOS</h2>
+			<Wordmark class="proyectos-titulo-seccion" nombre="proyectos" texto="Proyectos" alto={200} ancho={1692} />
 		</div>
 
 		<div class="proyectos-mapa" id="proyectos-mapa" data-vista="rejilla">
@@ -502,7 +511,7 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 
 			<div class="contacto-container">
 				<div class="contacto-header">
-					<h2 class="contacto-titulo">Contacto</h2>
+					<Wordmark class="contacto-titulo" nombre="contacto" texto="Contacto" alto={200} ancho={1543} />
 					<p class="contacto-subtitulo"></p>
 				</div>
 
@@ -594,140 +603,6 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 	</section>
 
 
-
-	<!-- Rotación de tipografías -->
-	<script is:inline>
-		document.addEventListener('DOMContentLoaded', async () => {
-			const animatedText = document.getElementById('animated-text');
-
-			const fonts = [
-				'PGSText',
-				'Allerta Stencil',
-				'Bungee Inline',
-				'Chakra Petch',
-				'Kranky',
-				'Limelight',
-				'Meow Script',
-				'Modak',
-				'Monoton',
-				'Offside',
-				'Pacifico',
-				'Permanent Marker',
-				'Rampart One',
-				'Solway',
-				'Tapestry',
-				'Tiny5',
-			];
-
-			const fontSizeFactors = {
-				'PGSText': 1.0,
-				'Allerta Stencil': 1.0,
-				'Bungee Inline': 0.9,
-				'Chakra Petch': 1,
-				'Kranky': 1.0,
-				'Limelight': 0.95,
-				'Meow Script': 0.85,
-				'Modak': 1.0,
-				'Monoton': 0.8,
-				'Offside': 1.1,
-				'Pacifico': 0.8,
-				'Permanent Marker': 1.0,
-				'Rampart One': 0.8,
-				'Solway': 1.15,
-				'Tapestry': 1.05,
-				'Tiny5': 1.2,
-			};
-
-			// Algunas fuentes no tienen bold, usamos el peso correcto para cada una
-			const fontWeights = {
-				'PGSText': '400',
-				'Solway': '500', 'Chakra Petch': '500',
-				'Modak': '400', 'Monoton': '400',
-			};
-
-			const baseFontSize = 7;
-			const delay = 5000;
-			const fadeDuration = { out: 600, in: 800 };
-			
-			let currentIndex = 0;
-			let fontsLoaded = false;
-
-			function getFontWeight(name) {
-				return fontWeights[name] || 'bold';
-			}
-
-			async function preloadFonts() {
-				try {
-					if ('fonts' in document) {
-						await Promise.all(fonts.map(name =>
-							document.fonts.load(`${getFontWeight(name)} 5rem "${name}"`)
-						));
-					} else {
-						const wrapper = document.createElement('div');
-						wrapper.style.cssText = 'position:absolute;visibility:hidden;font-size:5rem';
-						document.body.appendChild(wrapper);
-
-						await Promise.all(fonts.map(name => new Promise(resolve => {
-							const el = document.createElement('span');
-							el.textContent = 'PGSCOM';
-							el.style.fontFamily = `"${name}", cursive`;
-							el.style.fontWeight = getFontWeight(name);
-							wrapper.appendChild(el);
-							setTimeout(() => { wrapper.removeChild(el); resolve(); });
-						})));
-
-						document.body.removeChild(wrapper);
-					}
-				} catch {}
-				fontsLoaded = true;
-			}
-
-			function applyFont(el, name) {
-				el.style.fontFamily = `"${name}", cursive`;
-				el.style.fontWeight = getFontWeight(name);
-				const factor = fontSizeFactors[name] || 1.0;
-				let size = baseFontSize * factor;
-				if (window.matchMedia('(max-width: 768px)').matches) size *= 2;
-				el.style.fontSize = `${size}cqw`;
-			}
-
-			function changeFont() {
-				// Fuera de pantalla no se cambia: cada cambio fuerza un layout (hero.js pone la clase)
-				if (!fontsLoaded || animatedText.closest('.hero-oculto')) return;
-				const el = animatedText;
-
-				el.classList.add('fade-out');
-
-				setTimeout(() => {
-					currentIndex = (currentIndex + 1) % fonts.length;
-					applyFont(el, fonts[currentIndex]);
-
-					el.classList.remove('fade-out');
-					el.classList.add('fade-in');
-
-					setTimeout(() => el.classList.remove('fade-in'), fadeDuration.in);
-				}, fadeDuration.out);
-			}
-
-			applyFont(animatedText, fonts[0]);
-			animatedText.classList.add('loading');
-
-			await preloadFonts();
-
-			animatedText.classList.remove('loading');
-			animatedText.classList.add('loaded');
-
-			// Esperar a que la carga termine para empezar a rotar fuentes
-			// (si ya terminó —p. ej. con ?sincarga— arranca directamente)
-			if (window.__loadingDone) {
-				setInterval(changeFont, delay);
-			} else {
-				window.addEventListener('loading-done', () => {
-					setInterval(changeFont, delay);
-				}, { once: true });
-			}
-		});
-	</script>
 
 	<!-- Scroll + vídeo galaxia -->
 	<script>
