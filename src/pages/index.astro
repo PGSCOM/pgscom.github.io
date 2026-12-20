@@ -191,6 +191,9 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 		// Red de seguridad: si el bundle de preloader.js no llega a ejecutarse
 		// (404, error de red, fallo de parseo), nada más quita este bloqueo.
 		setTimeout(() => { document.documentElement.style.overflow = ''; }, 9000);
+		// Y si preloader.js falla a mitad, el overlay (z-index 9999) taparía la
+		// página para siempre. 12 s: más que su tope (8 s) más la salida animada.
+		setTimeout(() => { document.getElementById('preloader')?.remove(); }, 12000);
 	</script>
 
 	<!-- Preloader: la P se construye trazándose (DrawSVG) y se rellena con la

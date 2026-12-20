@@ -14,8 +14,9 @@ const movil = altoMovil ? `/assets/wordmarks/${nombre}-${altoMovil}.webm` : unde
 </Tag>
 
 <script>
-	// Safari no pinta el canal alfa de VP9: se queda con la imagen fija.
-	const safari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+	// Safari no pinta el canal alfa de VP9: se queda con la imagen fija. Chrome y
+	// Firefox de iOS (CriOS/FxiOS) también son WebKit, así que cuentan como Safari.
+	const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 	if (!safari) {
 		const movil = matchMedia('(max-width: 768px)').matches;
 		const fuente = (v: HTMLVideoElement) => {
@@ -35,16 +36,26 @@ const movil = altoMovil ? `/assets/wordmarks/${nombre}-${altoMovil}.webm` : unde
 			v.poster = img.src; v.preload = 'none';
 			v.dataset.video = img.dataset.wordmarkVideo;
 			if (img.dataset.videoMovil) v.dataset.videoMovil = img.dataset.videoMovil;
-			v.width = img.width; v.height = img.height;
+			// Atributos y no img.width: con content-visibility:auto la sección puede no
+			// estar renderizada y el ancho medido saldría 0.
+			v.width = +img.getAttribute('width')!; v.height = +img.getAttribute('height')!;
 			if ('inmediato' in img.dataset) { v.preload = 'auto'; fuente(v); }
 			img.replaceWith(v);
 			io.observe(v);
+		});
+		// Al volver desde bfcache los vídeos llegan pausados y el IO no vuelve a
+		// avisar (la intersección no cambió): reobservar dispara su aviso inicial.
+		addEventListener('pageshow', (e) => {
+			if (e.persisted) document.querySelectorAll('video[data-video]').forEach((v) => { io.unobserve(v); io.observe(v); });
 		});
 	}
 </script>
 
 <style>
-	.wordmark { margin: 0 auto; line-height: 0; font-size: 0; }
+	/* margin-inline y no `margin: 0 auto`: con el cid de Astro esta regla pesa más
+	   que .proyectos-titulo-seccion/.contacto-titulo y les borraba el margen inferior.
+	   Los márgenes por defecto de h1/h2 van en em, y con font-size 0 ya son 0. */
+	.wordmark { margin-inline: auto; line-height: 0; font-size: 0; }
 	.wordmark :global(img), .wordmark :global(video) { display: block; width: auto; max-width: 100%; height: 100%; object-fit: contain; margin: 0 auto; }
-	.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	.sr-only { font-size: 1rem; line-height: normal; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

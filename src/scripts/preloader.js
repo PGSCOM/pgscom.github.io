@@ -81,8 +81,9 @@ function initPreloader() {
   const caja    = pre.querySelector('.pl-caja');
   const draws   = [...pre.querySelectorAll('.pl-draw')];
   let fill      = pre.querySelector('.pl-fill');
-  // Safari no pinta el alfa de VP9: ahí se queda la imagen fija
-  if (fill && !/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)) {
+  // Safari no pinta el alfa de VP9: ahí se queda la imagen fija (también
+  // Chrome/Firefox de iOS, que son WebKit)
+  if (fill && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
     const v = document.createElement('video');
     v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
     v.setAttribute('muted', '');
