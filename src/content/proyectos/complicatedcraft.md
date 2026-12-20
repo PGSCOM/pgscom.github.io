@@ -21,4 +21,4 @@ Para el modpack, se usó **Packwiz** para crear el modpack y packwiz-installer p
 
 # Demo
 
-<iframe width="100%" style="aspect-ratio:16/9;height:auto;" src="https://www.youtube.com/embed/6eYuqVf8FO4" title="Demo de ComplicatedCraft" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<iframe loading="lazy" width="100%" style="aspect-ratio:16/9;height:auto;" src="https://www.youtube.com/embed/6eYuqVf8FO4" title="Demo de ComplicatedCraft" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>

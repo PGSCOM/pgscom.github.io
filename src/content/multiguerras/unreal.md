@@ -81,7 +81,7 @@ Llegué a acumular 241 commits y el proyecto ocupaba 34 GB aprox. Esto me hizo d
 
 </div>
 
-<iframe src="/graphgiteamultiguerras.html" width="100%" height="450" frameborder="0"></iframe>
+<iframe loading="lazy" src="/graphgiteamultiguerras.html" width="100%" height="450" frameborder="0"></iframe>
 
 ## Assets y referencias
 
