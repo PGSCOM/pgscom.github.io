@@ -183,6 +183,7 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 	     (.titulo-degradado, ver titulo-proyecto.css), nacido en la ficha de
 	     multiguerras y reutilizable en cualquier tarjeta. -->
 	<link slot="head" rel="preload" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+	<noscript slot="head"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@800&display=swap" /></noscript>
 	<!-- El vídeo de scrub se carga como blob (ver galaxia-scroll.js): así su
 	     descarga sigue empezando en el parseo, como cuando era `src` del <video>. -->
 	<link slot="head" rel="preload" href="/vid/empezar_scroll.mp4" as="fetch" crossorigin>

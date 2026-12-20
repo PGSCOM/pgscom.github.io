@@ -12,8 +12,9 @@ function dispatchDone() {
   window.dispatchEvent(new CustomEvent('loading-done'));
 }
 
-// Caja de la letra P dentro del render PGSCOM (pgscom-fija-424.png, medida
-// sobre el alfa): fracciones del ancho y del alto del vídeo.
+// Caja de la letra P dentro del render PGSCOM, medida sobre el alfa de
+// pgscom-fija-424.png (salida de Blender, fuera del repo: PGSCOM-logo/salida/
+// wordmarks/): fracciones del ancho y del alto del vídeo.
 const P_WORDMARK = { x0: 0.002, x1: 0.1281, y0: 0.0118, y1: 0.9882 };
 // La misma letra dentro del recorte del preloader (318×422, 4 px de margen)
 const P_RECORTE = { x0: 4 / 318, x1: 316 / 318, y0: 4 / 422, y1: 418 / 422 };
