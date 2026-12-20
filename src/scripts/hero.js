@@ -67,7 +67,9 @@ function initHero() {
       let hecho = false;
       const una = (desdeP) => { if (!hecho) { hecho = true; desplegar(desdeP); } };
       window.addEventListener('pl-aterriza', () => una(true), { once: true });
-      setTimeout(() => una(false), 3000); // red de seguridad: el logo nunca se queda oculto
+      // Red de seguridad: el logo nunca se queda oculto. En el reloj de GSAP (como
+      // el vuelo de la P) para que una pestaña en segundo plano no la adelante.
+      gsap.delayedCall(3, () => una(false));
     } else {
       desplegar(false);
     }
