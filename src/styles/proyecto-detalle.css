@@ -278,8 +278,7 @@ video.pd-hero-media.is-playing {
 /* ── Indicador de scroll: el hero ocupa la pantalla entera y, sin esto,
    no queda claro que hay más ficha debajo. Ya no cierra la pila del
    título: es la segunda pieza de .pd-hero-inner, en la esquina opuesta.
-   La flecha se dibuja con GSAP (stroke-dashoffset) en
-   proyecto-scroll-hint.js ──────────────────────────────────────────── */
+   El balanceo es CSS; proyecto-scroll-hint.js solo lo oculta al bajar ──────────────────────────────────────────── */
 .pd-scroll-hint {
   display: flex;
   align-items: center;
@@ -287,6 +286,18 @@ video.pd-hero-media.is-playing {
   flex-shrink: 0;
   color: rgba(255, 255, 255, 0.5);
   pointer-events: none;
+  animation: pd-bob 1.2s ease-in-out infinite alternate;
+  transition: opacity 0.35s ease-out, visibility 0.35s;
+}
+
+.pd-scroll-hint.oculto {
+  opacity: 0;
+  visibility: hidden;
+  animation-play-state: paused;
+}
+
+@keyframes pd-bob {
+  to { translate: 0 9px; }
 }
 
 .pd-scroll-hint-svg {

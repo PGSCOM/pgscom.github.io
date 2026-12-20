@@ -26,6 +26,6 @@ Este fue un experimento sencillo, pero después de utilizarlo vi que el sistema 
 
 ## Demo
 
-<iframe width="100%" style="aspect-ratio:16/9;height:auto;" src="https://www.youtube.com/embed/j6hVbNbe9MM" title="Demo de CoTracker3 para Blender" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<iframe loading="lazy" width="100%" style="aspect-ratio:16/9;height:auto;" src="https://www.youtube.com/embed/j6hVbNbe9MM" title="Demo de CoTracker3 para Blender" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
 <!-- TODO: comparador antes/después (VideoCompareSlider, requiere .mdx) del tracker KLT vs CoTracker3 -->

@@ -94,7 +94,8 @@ const breadcrumbLd = {
 	<script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 	<script slot="head" type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
 	<!-- Open Sans 800: solo la usa el título degradado de este micrositio (ver multiguerras.css) -->
-	<link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@800&display=swap" />
+	<link slot="head" rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+	<noscript slot="head"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@800&display=swap" /></noscript>
 
 	<main class="pd-page mg-page">
 		<script is:inline>
