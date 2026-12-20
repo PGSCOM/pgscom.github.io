@@ -33,6 +33,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       });
     }
 
+    // Límites de longitud: Telegram corta en 4096 caracteres y el body es input no confiable.
+    const limites = { nombre: 100, email: 254, asunto: 200, mensaje: 3000 };
+    const invalido = !data || typeof data !== 'object' ||
+      Object.entries(limites).some(([k, max]) => typeof data[k] !== 'string' || data[k].length > max);
+    if (invalido) {
+      return new Response(JSON.stringify({ ok: false, error: 'Invalid fields' }), {
+        status: 400,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+
     const { nombre, email, asunto, mensaje } = data;
 
     if (!nombre || !email || !asunto || !mensaje) {
@@ -45,7 +56,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      console.error('❌ Email inválido:', email);
+      console.error('❌ Email inválido');
       return new Response(JSON.stringify({ ok: false, error: 'Invalid email' }), {
         status: 400,
         headers: { 'content-type': 'application/json' },
@@ -62,9 +73,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       });
     }
 
+    // Sin secret real no hay protección anti-bot: fallar en cerrado (nunca el secret de prueba).
+    if (!env.TURNSTILE_SECRET_KEY) {
+      console.error('❌ TURNSTILE_SECRET_KEY no configurada');
+      return new Response(JSON.stringify({ ok: false, error: 'Server misconfigured' }), {
+        status: 500,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+
     const ip = request.headers.get('CF-Connecting-IP');
     const formData = new FormData();
-    formData.append('secret', env.TURNSTILE_SECRET_KEY || '1x0000000000000000000000000000000AA');
+    formData.append('secret', env.TURNSTILE_SECRET_KEY);
     formData.append('response', turnstileToken);
     formData.append('remoteip', ip || '');
 
@@ -140,8 +160,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     console.error('❌ Error en la función:', error);
     return new Response(JSON.stringify({ 
       ok: false, 
-      error: 'Server error',
-      details: error instanceof Error ? error.message : String(error)
+      error: 'Server error'
     }), {
       status: 500,
       headers: { 'content-type': 'application/json' },

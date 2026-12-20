@@ -539,6 +539,7 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 									type="text" 
 									id="nombre" 
 									name="nombre" 
+									maxlength="100"
 									placeholder="Nombre"
 									required
 								/>
@@ -551,6 +552,7 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 									type="email" 
 									id="email" 
 									name="email" 
+									maxlength="254"
 									placeholder="manolo@gmail.com"
 									required
 								/>
@@ -563,6 +565,7 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 									type="text" 
 									id="asunto" 
 									name="asunto" 
+									maxlength="200"
 									placeholder="¿De qué se trata?"
 									required
 								/>
@@ -574,6 +577,7 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 								<textarea 
 									id="mensaje" 
 									name="mensaje" 
+									maxlength="3000"
 									placeholder="Cuéntame..."
 									rows="5"
 									required
@@ -594,7 +598,7 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 								</span>
 							</button>
 
-							<div class="form-status" id="formStatus"></div>
+							<div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
 						</form>
 					</div>
 				</div>
@@ -734,6 +738,8 @@ const experimentos = rutaEntries.filter((p) => p.experimento);
 					submitBtn.disabled  = false;
 					btnText.textContent = original;
 					submitBtn.style.opacity = '1';
+					// El token de Turnstile es de un solo uso: sin reset, el siguiente envío daría 403.
+					window.turnstile?.reset();
 				}
 			});
 
