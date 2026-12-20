@@ -1,0 +1,50 @@
+---
+// Título renderizado en Blender (mismo cristal que la P). El texto real va en
+// .sr-only; la imagen fija se ve siempre y, si el navegador soporta VP9 con
+// alfa, se sustituye por el vídeo en bucle. El vídeo no se descarga hasta que
+// el título se acerca a la pantalla, salvo `inmediato` (el del hero). `altoMovil`:
+// vídeo más ligero para pantallas de hasta 768 px.
+const { nombre, texto, alto, ancho, altoMovil, inmediato = false, as: Tag = 'h2', class: clase, ...resto } = Astro.props;
+const base = `/assets/wordmarks/${nombre}-${alto}`;
+const movil = altoMovil ? `/assets/wordmarks/${nombre}-${altoMovil}.webm` : undefined;
+---
+<Tag class:list={['wordmark', clase]} {...resto}>
+	<span class="sr-only">{texto}</span>
+	<img src={`${base}.webp`} data-wordmark-video={`${base}.webm`} data-video-movil={movil} data-inmediato={inmediato ? '' : undefined} width={ancho} height={alto} alt="" aria-hidden="true" decoding="async" />
+</Tag>
+
+<script>
+	// Safari no pinta el canal alfa de VP9: se queda con la imagen fija.
+	const safari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+	if (!safari) {
+		const movil = matchMedia('(max-width: 768px)').matches;
+		const fuente = (v: HTMLVideoElement) => {
+			if (!v.src) v.src = (movil && v.dataset.videoMovil) || v.dataset.video!;
+		};
+		// A ~una pantalla de distancia: se descarga y se reproduce; fuera, se pausa
+		const io = new IntersectionObserver((es) => {
+			for (const e of es) {
+				const v = e.target as HTMLVideoElement;
+				if (e.isIntersecting) { fuente(v); v.play().catch(() => {}); } else v.pause();
+			}
+		}, { rootMargin: '100% 0px' });
+		document.querySelectorAll<HTMLImageElement>('img[data-wordmark-video]').forEach((img) => {
+			const v = document.createElement('video');
+			v.muted = true; v.loop = true; v.playsInline = true;
+			v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true');
+			v.poster = img.src; v.preload = 'none';
+			v.dataset.video = img.dataset.wordmarkVideo;
+			if (img.dataset.videoMovil) v.dataset.videoMovil = img.dataset.videoMovil;
+			v.width = img.width; v.height = img.height;
+			if ('inmediato' in img.dataset) { v.preload = 'auto'; fuente(v); }
+			img.replaceWith(v);
+			io.observe(v);
+		});
+	}
+</script>
+
+<style>
+	.wordmark { margin: 0 auto; line-height: 0; font-size: 0; }
+	.wordmark :global(img), .wordmark :global(video) { display: block; width: auto; max-width: 100%; height: 100%; object-fit: contain; margin: 0 auto; }
+	.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

@@ -7,7 +7,7 @@
 }
 
 /* ============================================
-   PRELOADER — la P de carga.svg como máscara
+   PRELOADER — la P se dibuja (aristas 3D) y se rellena de cristal
    ============================================ */
 
 #preloader {
@@ -20,14 +20,17 @@
     overflow: hidden;
 }
 
-.pl-svg {
+.pl-caja {
+    position: relative;
     width: min(56vmin, 420px);
     height: min(56vmin, 420px);
-    /* Origen del zoom: centro real del glifo de la P.
-       BBox de la P en el viewBox 600: x[185,427] y[93,456] → centro (306,275)
-       → (306/600, 275/600) = (51%, 45.8%). Así crece desde su propio centro. */
-    transform-origin: 51% 45.8%;
     will-change: transform;
+}
+
+.pl-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 /* Guía tenue de la forma completa, siempre visible bajo el trazo */
@@ -41,14 +44,19 @@
    Oculto hasta que el JS fija drawSVG:0% para evitar ver el trazo completo. */
 .pl-draw {
     fill: none;
-    stroke-width: 7;
+    stroke-width: 4.5;
     stroke-linecap: round;
     stroke-linejoin: round;
     visibility: hidden;
 }
 
-/* Relleno con degradado que aparece al completar la carga */
+/* La P del wordmark (render), encajada sobre la silueta: ver index.astro */
 .pl-fill {
+    position: absolute;
+    left: 27.62%;
+    top: 14.915%;
+    width: 46.47%;
+    height: 61.67%;
     opacity: 0;
 }
 
@@ -311,109 +319,16 @@
    ============================================ */
 
 #logo-wrapper {
-    display: inline-flex;
+    display: flex;
     justify-content: center;
-    align-items: center;
-    will-change: transform, opacity;
-    min-height: 13vw;
-}
-
-.logo-text {
-    font-size: 7cqw;
-    font-weight: bold;
-    text-align: center;
-    letter-spacing: 0.3rem;
-    line-height: 1.2;
-    position: relative;
-    display: flex !important;
-    justify-content: center;
-    align-items: center;
-    font-family: 'Montserrat', sans-serif;
     width: 100%;
-    padding: 0 10px;
-    box-sizing: border-box;
-    animation: none !important;
-    color: inherit;
-    background: none;
-    -webkit-background-clip: initial;
+    margin: 0.9em 0 1.1em;
 }
 
-/* El degradado multicolor viaja sobre las letras para evitar que desaparezcan */
-#letter-p, #letters-gscom {
-    background-image: linear-gradient(
-        60deg,
-        #2563eb, #ff5acd, #fbda61, #ff5acd, #2563eb,
-        #2a6b66, #367e78, #4a9d94, #367e78, #2a6b66,
-        #2a6b66, #367e78, #4a9d94, #367e78, #2a6b66
-    );
-    background-size: 300%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
-#letter-p {
-    display: inline-block;
-    will-change: transform, opacity;
-    transform-origin: center;
-}
-
-#letters-gscom-wrap {
-    display: inline-flex;
-    overflow: hidden;
-    white-space: pre;
-    will-change: width, opacity;
-}
-
-#letters-gscom {
-    display: inline-block;
-    padding-right: 0.05em;
-}
-
-/* Con el hero fuera de pantalla el degradado se para: background-position no
-   lo anima el compositor, así que repinta el texto en cada frame. !important
-   porque hero.js pone la animación en línea. */
-.hero-oculto #letter-p,
-.hero-oculto #letters-gscom {
-    animation-play-state: paused !important;
-}
-
-@keyframes pgscom-intro-scroll {
-    0% { background-position: 0% 50%; }
-    100% { background-position: 50% 50%; }
-}
-
-@keyframes pgscom-loop-scroll {
-    0% { background-position: 50% 50%; }
-    100% { background-position: 100% 50%; }
-}
-
-/* Estados de animación del logo */
-.logo-text.loading {
-    opacity: 0.7;
-}
-
-.logo-text.loaded {
-    opacity: 1;
-}
-
-/* Transición suave entre fuentes con fade y blur */
-.logo-text.fade-out {
-    opacity: 0;
-    filter: blur(6px);
-    transform: scale(0.92);
-    transition: opacity 0.6s ease-in-out,
-                filter 0.6s ease-in-out,
-                transform 0.6s ease-in-out;
-}
-
-.logo-text.fade-in {
-    opacity: 1;
-    filter: blur(0px);
-    transform: scale(1);
-    transition: opacity 0.8s ease-out,
-                filter 0.8s ease-out,
-                transform 0.8s ease-out;
+/* Render de Blender (src/components/Wordmark.astro): manda la altura, el
+   ancho sale de la proporción del vídeo. */
+#hero-wordmark {
+    height: min(8.5vw, 150px);
 }
 
 /* ============================================
@@ -503,13 +418,8 @@
    ============================================ */
 
 @media (max-width: 768px) {
-    .logo-text {
-        font-size: 10cqw;
-        letter-spacing: 0.2rem;
-    }
-
-    #logo-wrapper {
-        min-height: 26vw;
+    #hero-wordmark {
+        height: 14vw;
     }
 
     .hero-card {
@@ -543,9 +453,8 @@
 }
 
 @media (max-width: 480px) {
-    .logo-text {
-        font-size: 12cqw;
-        letter-spacing: 0.1rem;
+    #hero-wordmark {
+        height: 15vw;
     }
 
     .hero-kicker {
