@@ -34,6 +34,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     }
 
     // Límites de longitud: Telegram corta en 4096 caracteres y el body es input no confiable.
+    // El navegador cuenta los saltos del textarea como \n para maxlength pero puede
+    // enviarlos como \r\n: normalizar antes de medir para no rechazar un mensaje válido.
+    if (data && typeof data.mensaje === 'string') data.mensaje = data.mensaje.replace(/\r\n?/g, '\n');
     const limites = { nombre: 100, email: 254, asunto: 200, mensaje: 3000 };
     const invalido = !data || typeof data !== 'object' ||
       Object.entries(limites).some(([k, max]) => typeof data[k] !== 'string' || data[k].length > max);
