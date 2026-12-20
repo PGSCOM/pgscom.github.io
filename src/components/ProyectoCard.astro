@@ -106,7 +106,7 @@ const tituloEstilo = proyecto.tituloDegradado
 					<Image class="ruta-logo" src={proyecto.logo} alt={proyecto.titulo.trim()} loading="lazy" decoding="async" style={logoEstilo} />
 				))
 				: proyecto.tituloDegradado ? (
-					<h4 class="ruta-titulo titulo-degradado" style={tituloEstilo} aria-label={proyecto.titulo.trim()}>
+					<h3 class="ruta-titulo titulo-degradado" style={tituloEstilo} aria-label={proyecto.titulo.trim()}>
 						<span aria-hidden="true">
 							{palabrasLetras(proyecto.titulo).map((letras: string[], i: number) => (
 								<Fragment>
@@ -115,9 +115,9 @@ const tituloEstilo = proyecto.tituloDegradado
 								</Fragment>
 							))}
 						</span>
-					</h4>
+					</h3>
 				) : (
-					<h4 class="ruta-titulo">{proyecto.titulo.trim()}</h4>
+					<h3 class="ruta-titulo">{proyecto.titulo.trim()}</h3>
 				)}
 			{proyecto.estadoIA && (
 				<span class="ruta-ia">

@@ -25,7 +25,7 @@ function crearEnlace(href, ancho, alto) {
 	const a = document.createElement('a');
 	a.href = href;
 	a.target = '_blank';
-	a.rel = 'noopener';
+	a.rel = 'noopener noreferrer';
 	if (ancho) a.dataset.pswpWidth = ancho;
 	if (alto) a.dataset.pswpHeight = alto;
 	return a;
