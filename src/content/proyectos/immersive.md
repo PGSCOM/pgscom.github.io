@@ -11,6 +11,7 @@ trailer: /proyvid/immersive-vr.mp4
 descripcion: Alternativa open source a Immersed - tus monitores del PC dentro de unas gafas de realidad virtual.
 tecnologias: [Godot 4, OpenXR, C++, DXGI, NVENC, WebXR, Node.js]
 link: https://github.com/PGSCOM/Immersive
+estadoIA: generado
 ---
 
 <!-- TODO: motivación (qué gafas tienes, por qué no te valía Immersed) -->
