@@ -6,10 +6,12 @@ peso: 65
 imagen: ../../assets/proyectos/Contribuciones.png
 descripcion: PRs merged en proyectos reales — VDO.ninja (WebRTC, ~6k ⭐) y go-ios (automatización iOS).
 tecnologias: [JavaScript, Go, Git, GitHub]
-link: https://github.com/PGSCOM
+link: https://github.com/search?q=is%3Apr+author%3APGSCOM+is%3Amerged+-user%3APGSCOM+-org%3AEpicGames+-org%3AMultystream+-org%3AMaculaCSA+-org%3ACanIAll+-org%3Amultiguerras+-org%3AclockAscendente+-org%3AComplicatedCraft+-org%3APGAO07&type=pullrequests
+txtboton: "Ver contribuciones en github"
+
 ---
 
-Contribuciones directas a proyectos de código abierto con impacto real, todas aceptadas por sus mantenedores.
+Contribuciones directas a proyectos de código abierto, todas aceptadas por sus mantenedores.
 
 ---
 
